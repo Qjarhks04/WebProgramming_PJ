@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 화면 너비를 기기 너비에 맞춥니다. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>인지 활동 퀴즈</title>
+
+  <style>
+    /* 브라우저의 기본 여백을 없애고 내용을 가로 가운데에 배치합니다. */
+    body {
+      margin: 0;
+      text-align: center;
+    }
+
+    /* 각 화면을 브라우저 높이만큼 확보하고 내용을 세로 가운데에 배치합니다. */
+    #main,
+    #quiz,
+    #resultScreen {
+      min-height: 100vh;
+      box-sizing: border-box;
+      padding: 20px;
+      align-content: center;
+    }
+
+    /*
+      body의 클래스에 따라 숨길 화면을 지정합니다.
+      waiting  → 시작 화면만 표시
+      playing  → 문제 화면만 표시
+      finished → 결과 화면만 표시
+      is-hidden은 이전·다음·채점 버튼을 숨길 때 사용합니다.
+    */
+    body.waiting #quiz,
+    body.waiting #resultScreen,
+    body.playing #main,
+    body.playing #resultScreen,
+    body.finished #main,
+    body.finished #quiz,
+    .is-hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<!-- 처음에는 waiting 상태이므로 시작 화면만 표시됩니다. -->
+<body class="waiting">
+  <!-- 시작 화면 -->
+  <div id="main">
+    <h1>인지 활동 퀴즈</h1>
+    <button type="button" id="start">시작</button>
+  </div>
+
+  <!-- 문제 화면 -->
+  <div id="quiz">
+    <!-- 현재 문제 번호를 넣을 자리입니다. -->
+    <h2 id="questionNumber"></h2>
+
+    <!-- 문제 내용과 입력칸을 넣을 자리입니다. -->
+    <div id="questionArea"></div>
+
+    <br>
+
+    <button type="button" id="previous">이전 문제</button>
+    <button type="button" id="next">다음 문제</button>
+    <button type="button" id="grade">채점</button>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="resultScreen">
+    <h1>채점 결과</h1>
+    <!-- 채점이 끝나면 맞힌 개수와 정답률을 각 문단에 넣습니다. -->
+    <p id="result"></p>
+    <p id="percentage"></p>
+    <p>문제 4~9는 아직 작성되지 않아 채점에서 제외됩니다.</p>
+  </div>
+
+  <script>
+    // =====================================
+    // 공통 부분
+    // =====================================
+
+    // 교수님 예제의 $screen처럼 화면 상태를 관리할 요소를 선택합니다.
+    // 여기서는 시작·문제·결과 화면을 모두 감싸는 body에 클래스를 붙입니다.
+    const screen = document.querySelector("body");
+
+    // HTML의 id를 사용해 필요한 요소를 찾습니다.
+    const questionNumber = document.getElementById("questionNumber");
+    const questionArea = document.getElementById("questionArea");
+
+    const previousButton = document.getElementById("previous");
+    const nextButton = document.getElementById("next");
+    const gradeButton = document.getElementById("grade");
+
+    // 배열은 0부터 시작하므로 인덱스 0이 1번 문제입니다.
+    let currentQuestion = 0;
+
+    // 시작 버튼을 누르면 문제별 객체를 이 배열에 순서대로 넣습니다.
+    let questions = [];
+
+    // 현재 문제를 화면에 표시하는 공통 함수입니다.
+    function showQuestion() {
+      // 사용자에게 보이는 문제 번호는 1부터 시작합니다.
+      questionNumber.innerText = "문제 " + (currentQuestion + 1) + " / " + questions.length;
+
+      // 현재 문제 객체를 꺼내 그 안의 show()를 호출합니다.
+      // show()는 문제와 입력칸을 만들고 전에 저장한 답도 복원합니다.
+      questions[currentQuestion].show();
+
+      // 첫 문제에서 이전 버튼을 숨깁니다.
+      // 그 외에는 is-hidden 클래스를 떼어 이전 버튼을 표시합니다.
+      if (currentQuestion === 0) {
+        previousButton.classList.add("is-hidden");
+      } else {
+        previousButton.classList.remove("is-hidden");
+      }
+
+      // 마지막 문제에서는 채점 버튼을 표시합니다.
+      // 그 전까지는 다음 문제 버튼을 표시합니다.
+      if (currentQuestion === questions.length - 1) {
+        nextButton.classList.add("is-hidden");
+        gradeButton.classList.remove("is-hidden");
+      } else {
+        nextButton.classList.remove("is-hidden");
+        gradeButton.classList.add("is-hidden");
+      }
+    }
+
+    // 시작 버튼을 클릭했을 때 실행할 함수를 연결합니다.
+    document.getElementById("start").addEventListener("click", function () {
+      // 각 함수가 반환한 문제 객체를 배열에 순서대로 저장합니다.
+      // 출제 함수는 이때 한 번씩 실행되므로 이동할 때 숫자가 바뀌지 않습니다.
+      questions = [
+        makeQuestion1(),
+        makeQuestion2(),
+        makeQuestion3(),
+        makeQuestion4(),
+        makeQuestion5(),
+        makeQuestion6(),
+        makeQuestion7(),
+        makeQuestion8(),
+        makeQuestion9()
+      ];
+
+      // 첫 문제부터 시작합니다.
+      currentQuestion = 0;
+
+      // 교수님 강의 방식으로 body의 클래스를 바꿉니다.
+      // CSS가 playing 상태에 맞춰 문제 화면을 표시합니다.
+      screen.classList.replace("waiting", "playing");
+
+      // 인덱스 0에 있는 1번 문제를 화면에 넣습니다.
+      showQuestion();
+    });
+
+    // 이전 문제 버튼
+    previousButton.addEventListener("click", function () {
+      // 문제를 바꾸면 입력칸이 교체되므로 현재 답부터 저장합니다.
+      questions[currentQuestion].save();
+
+      // 인덱스를 1 줄이고 해당 문제를 다시 표시합니다.
+      currentQuestion = currentQuestion - 1;
+      showQuestion();
+    });
+
+    // 다음 문제 버튼
+    nextButton.addEventListener("click", function () {
+      // 현재 답을 저장한 뒤 인덱스를 1 늘립니다.
+      questions[currentQuestion].save();
+
+      currentQuestion = currentQuestion + 1;
+      showQuestion();
+    });
+
+    // 마지막 문제에서 채점 버튼을 눌렀을 때 실행합니다.
+    gradeButton.addEventListener("click", function () {
+      // 현재 화면에서 작성한 답도 채점 전에 저장합니다.
+      questions[currentQuestion].save();
+
+      // 맞힌 개수와 전체 문항 수를 각각 합산합니다.
+      let correct = 0;
+      let total = 0;
+
+      for (let i = 0; i < questions.length; i++) {
+        // 각 문제의 grade()는 { correct, total } 형태로 결과를 돌려줍니다.
+        let result = questions[i].grade();
+
+        correct = correct + result.correct;
+        total = total + result.total;
+      }
+
+      // 예: 전체 12문항 중 10문항을 맞혔습니다.
+      document.getElementById("result").innerText =
+        "전체 " + total + "문항 중 " + correct + "문항을 맞혔습니다.";
+
+      // 맞힌 개수를 전체 문항 수로 나누고 100을 곱합니다.
+      // Math.round()는 정답률을 정수로 반올림합니다.
+      document.getElementById("percentage").innerText =
+        "정답률: " + Math.round(correct / total * 100) + "%";
+
+      // 결과 문구를 채운 뒤 body의 클래스를 바꿉니다.
+      // CSS가 finished 상태에 맞춰 결과 화면을 표시합니다.
+      screen.classList.replace("playing", "finished");
+    });
+
+
+    // =====================================
+    // 문제 1: 현재 연도, 월, 일
+    // =====================================
+
+    function makeQuestion1() {
+      // 퀴즈를 시작한 시점의 날짜를 한 번 읽습니다.
+      let today = new Date();
+
+      let correctAnswers = [
+        today.getFullYear(),
+        // getMonth()는 1월을 0으로 반환하므로 1을 더합니다.
+        today.getMonth() + 1,
+        // getDate()는 해당 월의 며칠인지 알려 줍니다.
+        today.getDate()
+      ];
+
+      // 0번 칸은 연도, 1번 칸은 월, 2번 칸은 일입니다.
+      // 빈 문자열은 아직 답을 입력하지 않았다는 뜻입니다.
+      let answers = ["", "", ""];
+
+      function show() {
+        // innerHTML은 문자열을 HTML로 해석해서 입력칸을 만듭니다.
+        questionArea.innerHTML =
+          "<p>오늘은 몇 년인가요?</p>" +
+          '<input type="number" id="year"> 년' +
+
+          "<p>오늘은 몇 월인가요?</p>" +
+          '<input type="number" id="month"> 월' +
+
+          "<p>오늘은 며칠인가요?</p>" +
+          '<input type="number" id="day"> 일';
+
+        // 입력칸이 만들어진 뒤 저장했던 값을 다시 채웁니다.
+        document.getElementById("year").value = answers[0];
+        document.getElementById("month").value = answers[1];
+        document.getElementById("day").value = answers[2];
+      }
+
+      function save() {
+        // 숫자 입력칸도 value로 읽으면 문자열입니다.
+        // 읽어 온 값을 answers의 같은 위치에 저장합니다.
+        answers[0] = document.getElementById("year").value;
+        answers[1] = document.getElementById("month").value;
+        answers[2] = document.getElementById("day").value;
+      }
+
+      function grade() {
+        let correct = 0;
+
+        for (let i = 0; i < answers.length; i++) {
+          // 빈칸이 아니면 Number()로 바꾸고 같은 위치의 정답과 비교합니다.
+          if (answers[i] !== "" && Number(answers[i]) === correctAnswers[i]) {
+            correct = correct + 1;
+          }
+        }
+
+        // 연도·월·일을 각각 한 문항으로 계산합니다.
+        return {
+          correct: correct,
+          total: 3
+        };
+      }
+
+      // 세 함수를 한 객체로 묶습니다.
+      // 공통 코드는 이 객체를 통해 문제를 표시하고, 답을 저장하고, 채점합니다.
+      return {
+        show: show,
+        save: save,
+        grade: grade
+      };
+    }
+
+
+    // =====================================
+    // 문제 2: 덧셈과 뺄셈
+    // =====================================
+
+    function makeQuestion2() {
+      // 같은 인덱스의 첫 숫자, 둘째 숫자, 사용자 답이 계산식 하나에 대응합니다.
+      let firstNumbers = [];
+      let secondNumbers = [];
+      let answers = ["", "", "", "", "", ""];
+
+      for (let i = 0; i < 6; i++) {
+        // Math.random()은 0 이상 1 미만입니다.
+        // 20을 곱한 뒤 Math.floor()로 내리면 0~19가 됩니다.
+        // 21을 더하면 21~40, 1을 더하면 1~20이 됩니다.
+        firstNumbers[i] = Math.floor(Math.random() * 20) + 21;
+        secondNumbers[i] = Math.floor(Math.random() * 20) + 1;
+      }
+
+      function show() {
+        let html = "<p>빈칸에 들어갈 알맞은 숫자를 적으세요.</p>";
+
+        for (let i = 0; i < 6; i++) {
+          let operator = "+";
+
+          // 인덱스 0~2는 덧셈, 인덱스 3~5는 뺄셈입니다.
+          if (i >= 3) {
+            operator = "-";
+          }
+
+          // 입력칸마다 calculation0~calculation5라는 서로 다른 id를 붙입니다.
+          html = html +
+            "<p>" +
+            firstNumbers[i] + " " + operator + " " + secondNumbers[i] +
+            ' = <input type="number" id="calculation' + i + '">' +
+            "</p>";
+        }
+
+        // 안내 문구와 계산식 6개를 한 번에 화면에 넣습니다.
+        questionArea.innerHTML = html;
+
+        // 같은 번호의 입력칸에 전에 저장한 답을 채웁니다.
+        for (let i = 0; i < 6; i++) {
+          document.getElementById("calculation" + i).value = answers[i];
+        }
+      }
+
+      function save() {
+        // 입력칸 6개의 값을 순서대로 읽습니다.
+        for (let i = 0; i < 6; i++) {
+          answers[i] = document.getElementById("calculation" + i).value;
+        }
+      }
+
+      function grade() {
+        let correct = 0;
+
+        for (let i = 0; i < 6; i++) {
+          // 출제할 때 저장한 숫자로 정답을 계산합니다.
+          let correctAnswer = firstNumbers[i] + secondNumbers[i];
+
+          if (i >= 3) {
+            correctAnswer = firstNumbers[i] - secondNumbers[i];
+          }
+
+          // 입력이 있고 정답과도 일치할 때 맞힌 개수를 1 늘립니다.
+          if (answers[i] !== "" && Number(answers[i]) === correctAnswer) {
+            correct = correct + 1;
+          }
+        }
+
+        return {
+          correct: correct,
+          total: 6
+        };
+      }
+
+      return {
+        show: show,
+        save: save,
+        grade: grade
+      };
+    }
+
+
+    // =====================================
+    // 문제 3: 빈칸을 채워 50 만들기
+    // =====================================
+
+    function makeQuestion3() {
+      // 문항별로 제시할 숫자 두 개와 사용자 답을 보관합니다.
+      let firstNumbers = [];
+      let secondNumbers = [];
+      let answers = ["", "", ""];
+
+      for (let i = 0; i < 3; i++) {
+        // 첫 숫자는 5·10·15·20·25 중에서 뽑습니다.
+        // 둘째 숫자는 5·10·15·20 중에서 뽑습니다.
+        // 마지막에 5를 곱해 5의 배수를 만듭니다.
+        firstNumbers[i] = (Math.floor(Math.random() * 5) + 1) * 5;
+        secondNumbers[i] = (Math.floor(Math.random() * 4) + 1) * 5;
+      }
+
+      function show() {
+        let html = "<p>빈칸에 숫자를 넣어 50을 만드세요.</p>";
+
+        // 입력칸의 id는 make500, make501, make502입니다.
+        for (let i = 0; i < 3; i++) {
+          html = html +
+            "<p>" +
+            firstNumbers[i] + " + " + secondNumbers[i] +
+            ' + <input type="number" id="make50' + i + '"> = 50' +
+            "</p>";
+        }
+
+        questionArea.innerHTML = html;
+
+        // 문제로 돌아왔을 때 전에 입력한 답을 같은 칸에 다시 채웁니다.
+        for (let i = 0; i < 3; i++) {
+          document.getElementById("make50" + i).value = answers[i];
+        }
+      }
+
+      function save() {
+        // 이전·다음·채점 버튼을 누른 시점의 입력값을 보관합니다.
+        for (let i = 0; i < 3; i++) {
+          answers[i] = document.getElementById("make50" + i).value;
+        }
+      }
+
+      function grade() {
+        let correct = 0;
+
+        for (let i = 0; i < 3; i++) {
+          // 50에서 제시한 두 숫자를 빼면 빈칸의 정답이 됩니다.
+          // 예: 15 + 20 + □ = 50이면 정답은 50 - 15 - 20인 15입니다.
+          let correctAnswer = 50 - firstNumbers[i] - secondNumbers[i];
+
+          if (answers[i] !== "" && Number(answers[i]) === correctAnswer) {
+            correct = correct + 1;
+          }
+        }
+
+        return {
+          correct: correct,
+          total: 3
+        };
+      }
+
+      return {
+        show: show,
+        save: save,
+        grade: grade
+      };
+    }
+
+
+    // =====================================
+    // 문제 4~9: 팀원이 작성할 공간
+    // =====================================
+
+    // 아직 내용이 없는 문제에서 공통으로 사용할 임시 함수입니다.
+    function makeEmptyQuestion(number) {
+      function show() {
+        // 넘겨받은 번호를 사용해 해당 문제의 안내 문구만 표시합니다.
+        questionArea.innerText = "문제 " + number + " 작성 예정";
+      }
+
+      function save() {
+        // 아직 입력칸이 없으므로 저장할 값이 없습니다.
+      }
+
+      function grade() {
+        // 두 값 모두 0이므로 전체 점수와 문항 수에 영향을 주지 않습니다.
+        return {
+          correct: 0,
+          total: 0
+        };
+      }
+
+      return {
+        show: show,
+        save: save,
+        grade: grade
+      };
+    }
+
+    // 팀원이 문제를 완성하면 담당 번호의 함수를 채우면 됩니다.
+    function makeQuestion4() {
+      return makeEmptyQuestion(4);
+    }
+
+    function makeQuestion5() {
+      return makeEmptyQuestion(5);
+    }
+
+    function makeQuestion6() {
+      return makeEmptyQuestion(6);
+    }
+
+    function makeQuestion7() {
+      return makeEmptyQuestion(7);
+    }
+
+    function makeQuestion8() {
+      return makeEmptyQuestion(8);
+    }
+
+    function makeQuestion9() {
+      return makeEmptyQuestion(9);
+    }
+  </script>
+</body>
+</html>
