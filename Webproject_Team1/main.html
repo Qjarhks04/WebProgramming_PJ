@@ -5,24 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team_1</title>
     <style>
-        #main {
+        div {
             min-height: 100vh;
             box-sizing: border-box;
             padding: 20px;
             align-content: center;
-            margin: 0;
             text-align: center;
+        }
+        body {
+            margin: 0;
+        }
+        button {
+            height: 48px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 24px;
+            background-color: white;
+            color: #3c4043;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #f6f9fe;
+            color: #174ea6;
         }
     </style>
 </head>
 <body>
-    <div id="main">
-        <h1>인지 활동 퀴즈</h1>
+    <div>
+        <h1>웹프로그래밍_Team1</h1>
+        <h2>팀원 : 정범관, 조희수, 조영제</h2>
         <button>시작</button>
     </div>
 
     <script>
         const $button = document.querySelector('button');
+        $button.addEventListener("click", function () {
+            location.href = "./정범관/index.html";
+        });
     </script>
 </body>
 </html>
+
+
+
+

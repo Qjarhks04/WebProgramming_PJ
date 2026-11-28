@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>인지 활동 퀴즈</title>
+
+  <style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 24px;
+        text-align: center;
+        align-content: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input {
+      width: 80px;
+    }
+  </style>
+</head>
+<body>
+  <h1>문제 <span id="question-number">1</span></h1>
+
+  <section id="question1" class="visible">
+    <label for="day">오늘은 며칠인가요?</label>
+    <input type="number" id="day" min="1" max="31"> 일
+  </section>
+
+  <section id="question2" class="hidden">
+    <p>
+      <label id="addition-text" for="addition-answer"></label>
+      <input type="number" id="addition-answer">
+    </p>
+    <p>
+      <label id="subtraction-text" for="subtraction-answer"></label>
+      <input type="number" id="subtraction-answer">
+    </p>
+  </section>
+
+  <section id="question3" class="hidden">
+    <label id="missing-text" for="missing-answer"></label>
+    <input type="number" id="missing-answer" min="1">
+  </section>
+
+  <p>
+    <button type="button" id="previous" disabled>이전 문제</button>
+    <button type="button" id="next">다음 문제</button>
+    <button type="button" id="grade" class="hidden">채점</button>
+  </p>
+
+  <p id="result"></p>
+
+  <script src="./Question1.js"></script>
+  <script src="./Question2.js"></script>
+  <script src="./Question3.js"></script>
+
+  <script>
+    const $number = document.querySelector("#question-number");
+    const $previous = document.querySelector("#previous");
+    const $next = document.querySelector("#next");
+    const $grade = document.querySelector("#grade");
+    const $result = document.querySelector("#result");
+
+    let currentQuestion = 1;
+    const lastQuestion = 3;
+
+    function moveQuestion(nextQuestion) {
+      const $current = document.querySelector("#question" + currentQuestion);
+      const $new = document.querySelector("#question" + nextQuestion);
+
+      $current.classList.replace("visible", "hidden");
+      $new.classList.replace("hidden", "visible");
+
+      currentQuestion = nextQuestion;
+      $number.textContent = currentQuestion;
+
+      $previous.disabled = currentQuestion === 1;
+
+      if (currentQuestion === lastQuestion) {
+        $next.classList.add("hidden");
+        $grade.classList.remove("hidden");
+      } else {
+        $next.classList.remove("hidden");
+        $grade.classList.add("hidden");
+      }
+
+      $result.textContent = "";
+    }
+
+    $previous.addEventListener("click", function () {
+      moveQuestion(currentQuestion - 1);
+    });
+
+    $next.addEventListener("click", function () {
+      moveQuestion(currentQuestion + 1);
+    });
+
+    $grade.addEventListener("click", function () {
+      const score = gradeQuestion1() + gradeQuestion2() + gradeQuestion3();
+      $result.textContent = "총 4문항 중 " + score + "문항을 맞혔습니다.";
+    });
+  </script>
+</body>
+</html>
