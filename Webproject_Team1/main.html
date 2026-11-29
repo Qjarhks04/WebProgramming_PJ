@@ -1,47 +1,77 @@
+<!-- 브라우저가 표준 HTML 문서로 해석하도록 선언합니다. -->
 <!DOCTYPE html>
+<!-- 문서 기본 언어 설정입니다. 현재 en은 영어를 뜻합니다. -->
 <html lang="en">
 <head>
+    <!-- UTF-8을 사용해 한글 제목과 이름을 표시합니다. -->
     <meta charset="UTF-8">
+    <!-- 페이지 너비를 기기 화면 너비에 맞춥니다. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 브라우저 탭에 표시할 이름입니다. -->
     <title>Team_1</title>
     <style>
+        /* 제목, 팀원 명단, 시작 버튼을 감싸는 영역의 스타일입니다. */
         div {
+            /* 브라우저 화면 높이만큼 공간을 확보합니다. */
             min-height: 100vh;
+            /* 안쪽 여백을 포함해 영역의 크기를 계산합니다. */
             box-sizing: border-box;
+            /* 내용과 영역 가장자리 사이에 여백을 둡니다. */
             padding: 20px;
+            /* 영역 내부의 내용을 세로 가운데에 배치합니다. */
             align-content: center;
+            /* 제목과 버튼을 가로 가운데에 배치합니다. */
             text-align: center;
         }
         body {
+            /* 브라우저가 본문에 기본으로 주는 바깥 여백을 없앱니다. */
             margin: 0;
         }
         button {
+            /* 버튼 높이를 48px로 지정합니다. */
             height: 48px;
+            /* 위아래 여백은 0, 좌우 여백은 각각 24px입니다. */
             padding: 0 24px;
+            /* 버튼의 기본 테두리를 없앱니다. */
             border: none;
+            /* 버튼 양끝을 둥글게 만듭니다. */
             border-radius: 24px;
+            /* 버튼 배경을 흰색으로 지정합니다. */
             background-color: white;
+            /* 버튼 글자색을 짙은 회색으로 지정합니다. */
             color: #3c4043;
+            /* 버튼 글자 크기를 16px로 지정합니다. */
             font-size: 16px;
+            /* 버튼 아래로 흐린 그림자를 넣습니다. */
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            /* 마우스를 올리면 손 모양 커서를 표시합니다. */
             cursor: pointer;
         }
+        /* 마우스가 버튼 위에 있을 때만 아래 색을 적용합니다. */
         button:hover {
+            /* 마우스를 올렸을 때의 배경색입니다. */
             background-color: #f6f9fe;
+            /* 마우스를 올렸을 때의 글자색입니다. */
             color: #174ea6;
         }
     </style>
 </head>
 <body>
     <div>
+        <!-- 시작 화면의 큰 제목입니다. -->
         <h1>웹프로그래밍_Team1</h1>
+        <!-- 시작 화면에 팀원 이름을 표시합니다. -->
         <h2>팀원 : 정범관, 조희수, 조영제</h2>
+        <!-- 누르면 퀴즈로 이동하는 시작 버튼입니다. -->
         <button>시작</button>
     </div>
 
     <script>
+        // 페이지의 첫 번째 button 요소를 변수에 저장합니다. $는 변수 이름의 일부입니다.
         const $button = document.querySelector('button');
+        // 클릭했을 때 실행할 함수를 버튼에 등록합니다.
         $button.addEventListener("click", function () {
+            // 현재 폴더를 기준으로 정범관/index.html을 열어 퀴즈를 시작합니다.
             location.href = "./정범관/index.html";
         });
     </script>

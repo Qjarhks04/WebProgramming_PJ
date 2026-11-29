@@ -1,108 +1,169 @@
+<!-- 브라우저가 표준 HTML 문서로 해석하도록 선언합니다. -->
 <!DOCTYPE html>
+<!-- 문서의 기본 언어를 한국어로 지정합니다. -->
 <html lang="ko">
 <head>
+  <!-- 한글을 올바르게 읽도록 UTF-8을 지정합니다. -->
   <meta charset="UTF-8">
+  <!-- 페이지 너비를 기기 화면 너비에 맞춥니다. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 브라우저 탭에 퀴즈 이름을 표시합니다. -->
   <title>인지 활동 퀴즈</title>
 
   <style>
     body {
+        /* 본문의 기본 바깥 여백을 없앱니다. */
         margin: 0;
+        /* 본문을 최소 브라우저 화면 높이만큼 확보합니다. */
         min-height: 100vh;
+        /* 본문 높이를 계산할 때 안쪽 여백도 포함합니다. */
         box-sizing: border-box;
+        /* 화면 가장자리와 퀴즈 내용 사이에 여백을 둡니다. */
         padding: 24px;
+        /* 제목, 입력칸, 버튼을 가로 가운데에 놓습니다. */
         text-align: center;
+        /* 본문 높이 안에서 퀴즈 내용 전체를 세로 가운데에 놓습니다. */
         align-content: center;
     }
 
+    /* hidden 클래스가 붙으면 화면에서 숨깁니다. 요소와 입력값은 남아 있습니다. */
     .hidden {
       display: none;
     }
 
+    /* 문제의 숫자 입력칸 너비를 공통으로 지정합니다. */
     input {
       width: 80px;
     }
   </style>
 </head>
 <body>
+  <!-- 문제라는 글자는 유지하고 span의 숫자만 이동할 때 바꿉니다. -->
   <h1>문제 <span id="question-number">1</span></h1>
 
+  <!-- 첫 번째 문제에는 hidden 클래스가 없으므로 처음부터 나타납니다. -->
   <section id="question1" class="visible">
+    <!-- for에 입력칸의 id를 써서 문구와 입력칸을 연결합니다. -->
     <label for="day">오늘은 며칠인가요?</label>
+    <!-- 날짜를 숫자로 입력받습니다. min과 max는 입력 범위이며 채점은 JS가 합니다. -->
     <input type="number" id="day" min="1" max="31"> 일
   </section>
 
+  <!-- 두 번째 문제는 처음에 숨깁니다. 덧셈을 위에, 뺄셈을 아래에 배치합니다. -->
   <section id="question2" class="hidden">
     <p>
+      <!-- Question2.js가 덧셈 식을 이 label에 적습니다. -->
       <label id="addition-text" for="addition-answer"></label>
+      <!-- 덧셈 답을 적는 칸입니다. -->
       <input type="number" id="addition-answer">
     </p>
     <p>
+      <!-- Question2.js가 뺄셈 식을 이 label에 적습니다. -->
       <label id="subtraction-text" for="subtraction-answer"></label>
+      <!-- 뺄셈 답을 적는 칸입니다. -->
       <input type="number" id="subtraction-answer">
     </p>
   </section>
 
+  <!-- 세 번째 문제는 이 영역을 보여 줄 때까지 숨겨 둡니다. -->
   <section id="question3" class="hidden">
+    <!-- Question3.js가 만든 빈칸 문제를 이 label에 적습니다. -->
     <label id="missing-text" for="missing-answer"></label>
+    <!-- 빈칸에 들어갈 양의 정수를 입력하는 칸입니다. -->
     <input type="number" id="missing-answer" min="1">
   </section>
 
   <p>
+    <!-- 첫 문제에서는 이전 버튼을 누를 수 없도록 disabled로 시작합니다. -->
     <button type="button" id="previous" disabled>이전 문제</button>
+    <!-- 다음 번호의 문제로 이동하는 버튼입니다. -->
     <button type="button" id="next">다음 문제</button>
+    <!-- 채점 버튼은 처음에 숨기고 3번 문제에서 표시합니다. -->
     <button type="button" id="grade" class="hidden">채점</button>
   </p>
 
+  <!-- 채점 결과 문장을 넣어 줄 자리입니다. -->
   <p id="result"></p>
 
+  <!-- 날짜 문제의 정답과 채점 함수를 불러옵니다. -->
   <script src="./Question1.js"></script>
+  <!-- 덧셈과 뺄셈을 만들고 채점할 파일입니다. -->
   <script src="./Question2.js"></script>
+  <!-- 빈칸 문제를 만들고 채점할 파일입니다. -->
   <script src="./Question3.js"></script>
 
   <script>
+    // 제목에서 문제 번호가 들어 있는 span을 찾습니다.
     const $number = document.querySelector("#question-number");
+    // 이전 버튼을 찾습니다.
     const $previous = document.querySelector("#previous");
+    // 다음 버튼을 찾습니다.
     const $next = document.querySelector("#next");
+    // 채점 버튼을 찾습니다.
     const $grade = document.querySelector("#grade");
+    // 채점 결과를 표시할 문단을 찾습니다.
     const $result = document.querySelector("#result");
 
+    // 처음에는 1번 화면을 표시합니다. 이동하면 이 값이 바뀝니다.
     let currentQuestion = 1;
+    // 마지막 화면은 3번입니다. 2번에 두 식이 있어 채점은 총 4문항입니다.
     const lastQuestion = 3;
 
+    // 이동할 문제 번호를 받아 공통으로 처리합니다.
     function moveQuestion(nextQuestion) {
+      // 예를 들어 현재 번호가 1이면 선택자가 #question1이 됩니다.
       const $current = document.querySelector("#question" + currentQuestion);
+      // 이동할 번호와 일치하는 문제 영역을 찾습니다.
       const $new = document.querySelector("#question" + nextQuestion);
 
+      // 현재 문제 영역의 visible을 hidden으로 바꿔 숨깁니다.
       $current.classList.replace("visible", "hidden");
+      // 이동할 문제의 hidden을 visible로 바꿉니다. 입력칸을 새로 만들지 않아 값이 남습니다.
       $new.classList.replace("hidden", "visible");
 
+      // 이동한 번호를 현재 번호로 기록합니다.
       currentQuestion = nextQuestion;
+      // 제목의 숫자를 현재 번호와 일치시킵니다.
       $number.textContent = currentQuestion;
 
+      // 1번이면 true가 되어 이전 버튼을 비활성화합니다. 다른 번호에서는 false입니다.
       $previous.disabled = currentQuestion === 1;
 
+      // 현재 화면이 마지막인지 확인합니다.
       if (currentQuestion === lastQuestion) {
+        // 마지막 화면에는 다음 문제가 없으므로 다음 버튼을 숨깁니다.
         $next.classList.add("hidden");
+        // 채점 버튼의 hidden을 제거해 보이게 합니다.
         $grade.classList.remove("hidden");
+      // 1번이나 2번일 때는 아래 코드가 실행됩니다.
       } else {
+        // 다음 버튼을 다시 보여 줍니다.
         $next.classList.remove("hidden");
+        // 마지막 화면을 떠났으므로 채점 버튼을 숨깁니다.
         $grade.classList.add("hidden");
       }
 
+      // 문제를 이동할 때 전에 표시한 채점 문구를 지웁니다.
       $result.textContent = "";
     }
 
+    // 이전 버튼을 눌렀을 때 실행합니다.
     $previous.addEventListener("click", function () {
+      // 현재 번호에서 1을 뺀 값을 이동 함수에 넘깁니다.
       moveQuestion(currentQuestion - 1);
     });
 
+    // 다음 버튼을 눌렀을 때 실행합니다.
     $next.addEventListener("click", function () {
+      // 현재 번호에 1을 더한 값을 이동 함수에 넘깁니다.
       moveQuestion(currentQuestion + 1);
     });
 
+    // 채점 버튼을 눌렀을 때 실행합니다.
     $grade.addEventListener("click", function () {
+      // 날짜 1점, 계산 2점, 빈칸 1점까지 각 함수가 돌려준 점수를 더합니다.
       const score = gradeQuestion1() + gradeQuestion2() + gradeQuestion3();
+      // 합산한 점수를 결과 문단에 글자로 표시합니다.
       $result.textContent = "총 4문항 중 " + score + "문항을 맞혔습니다.";
     });
   </script>
