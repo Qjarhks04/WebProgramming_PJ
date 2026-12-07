@@ -336,7 +336,8 @@
     <div class="header">
       <!-- onclick은 버튼 클릭 시 JavaScript 함수 goBack()을 실행하기 위한 이벤트 속성입니다.
            disabled는 현재 1번 화면에서 뒤로갈 수 없도록 처음에는 버튼을 잠급니다. -->
-      <button id="backBtn" class="back-btn" onclick="goBack()" disabled>&lt;</button>
+      <!-- 정범관수정: 첫 문제에서도 왼쪽 위 화살표 사용 -->
+      <button type="button" id="backBtn" class="back-btn" onclick="goBack()" aria-label="이전 챕터">&lt;</button>
       <span class="header-title" id="headerTitle">Quiz Screen</span>
       <!-- 세 개의 progress-step을 나란히 배치해 현재 진행 단계를 시각적으로 표현합니다. -->
       <div class="progress-bar">
@@ -477,6 +478,8 @@
         </div>
 
         <button class="confirm-btn ready" onclick="resetQuiz()">처음부터 다시 풀기</button>
+        <!-- 정범관수정: 결과 화면에 메인 복귀 버튼 추가 -->
+        <button type="button" class="confirm-btn ready" id="back-to-main">메인 화면으로 돌아가기</button>
       </div>
     </div>
   </div>

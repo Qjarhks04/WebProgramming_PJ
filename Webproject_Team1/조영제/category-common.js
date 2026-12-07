@@ -47,6 +47,10 @@ function categoryShowCurrent() {
     document.getElementById('category-next').style.display = 'inline-block';
     document.getElementById('category-check').style.display = 'none';
 
+    // 정범관수정: 첫 문제와 마지막 문제에 챕터 이동 버튼 표시
+    document.getElementById('category-prev-chapter').hidden = categoryCurrent !== 0;
+    document.getElementById('category-next-chapter').hidden = categoryCurrent !== 2;
+
     // 첫 문제에서는 이전 버튼을 숨깁니다.
     if (categoryCurrent == 0) {
         document.getElementById('category-prev').style.display = 'none';
@@ -136,3 +140,11 @@ document.getElementById('category-prev').addEventListener('click', categoryPrev)
 document.getElementById('category-next').addEventListener('click', categoryNext);
 document.getElementById('category-check').addEventListener('click', categoryCheckAnswer);
 document.getElementById('category-again').addEventListener('click', categoryMakeQuiz);
+// 정범관수정: 정범관 첫 문제로 이동
+document.getElementById('category-prev-chapter').addEventListener('click', function () {
+    location.href = '../정범관/index.html';
+});
+// 정범관수정: 조희수 첫 문제로 이동
+document.getElementById('category-next-chapter').addEventListener('click', function () {
+    location.href = '../조희수/퀴즈.html';
+});

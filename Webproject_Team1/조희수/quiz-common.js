@@ -23,7 +23,10 @@
       state.currentStep = step;
 
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
-      document.getElementById('backBtn').disabled = step === 1 || step === 4;
+      // 정범관수정: 첫 문제는 이전 챕터, 중간 문제는 이전 문제로 안내
+      const backButton = document.getElementById('backBtn');
+      backButton.disabled = step === 4;
+      backButton.setAttribute('aria-label', step === 1 ? '이전 챕터' : '이전 문제');
 
       /* 논리 연산자 ||와 toggle을 함께 사용해 결과 화면과 첫 화면의 뒤로가기 상태를 제어합니다.
          진행 단계가 현재 단계 이상이면 해당 progress-step의 active 클래스를 켭니다. */
@@ -49,6 +52,12 @@
     /* 뒤로가기 함수
        논리 연산자 &&와 >, <= 비교로 2번 또는 3번 화면에 있을 때만 이전 단계로 이동하도록 제한합니다. */
     function goBack() {
+      // 정범관수정: 첫 문제의 화살표로 조영제 첫 문제 열기
+      if (state.currentStep === 1) {
+        location.href = '../조영제/index.html';
+        return;
+      }
+
       if (state.currentStep > 1 && state.currentStep <= 3) {
         goToStep(state.currentStep - 1);
       }
@@ -78,3 +87,8 @@
 
       goToStep(1);
     }
+
+// 정범관수정: 메인 화면으로 이동
+document.getElementById('back-to-main').addEventListener('click', function () {
+    location.href = '../main.html';
+});

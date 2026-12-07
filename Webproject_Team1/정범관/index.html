@@ -80,6 +80,7 @@
     <button type="button" id="next">다음 문제</button>
     <!-- 채점 버튼은 처음에 숨기고 3번 문제에서 표시합니다. -->
     <button type="button" id="grade" class="hidden">채점</button>
+    <button type="button" id="next-chapter" class="hidden">다음 챕터</button>
   </p>
 
   <!-- 채점 결과 문장을 넣어 줄 자리입니다. -->
@@ -101,6 +102,11 @@
     const $next = document.querySelector("#next");
     // 채점 버튼을 찾습니다.
     const $grade = document.querySelector("#grade");
+    const $nextChapter = document.querySelector("#next-chapter");
+
+    $nextChapter.addEventListener("click", function () {
+      location.href = "../조영제/index.html";
+    });
     // 채점 결과를 표시할 문단을 찾습니다.
     const $result = document.querySelector("#result");
 
@@ -128,6 +134,7 @@
 
       // 1번이면 true가 되어 이전 버튼을 비활성화합니다. 다른 번호에서는 false입니다.
       $previous.disabled = currentQuestion === 1;
+      $nextChapter.classList.toggle("hidden", currentQuestion !== lastQuestion);
 
       // 현재 화면이 마지막인지 확인합니다.
       if (currentQuestion === lastQuestion) {
