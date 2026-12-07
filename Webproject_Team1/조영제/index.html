@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>범주화 문제</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+        .box {
+            border: 1px solid gray;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-width: 500px;
+        }
+        label {
+            display: block;
+            margin: 8px 0;
+        }
+        button {
+            padding: 8px 15px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="category-quiz">
+    <h2>범주화 문제</h2>
+    <p>다음 중 해당하지 않는 것을 고르세요.</p>
+
+    <div class="box">
+        <p id="category-number"></p>
+        <h3 id="category-question"></h3>
+        <label><input type="radio" name="category-answer" value="0"> <span id="category-choice0"></span></label>
+        <label><input type="radio" name="category-answer" value="1"> <span id="category-choice1"></span></label>
+        <label><input type="radio" name="category-answer" value="2"> <span id="category-choice2"></span></label>
+        <label><input type="radio" name="category-answer" value="3"> <span id="category-choice3"></span></label>
+        <label><input type="radio" name="category-answer" value="4"> <span id="category-choice4"></span></label>
+    </div>
+
+    <button type="button" id="category-prev-chapter" hidden>이전 챕터</button>
+    <button id="category-prev">이전 문제</button>
+    <button id="category-next">다음 문제</button>
+    <button id="category-check">정답 확인</button>
+    <button id="category-again">다시 출제</button>
+    <button type="button" id="category-next-chapter" hidden>다음 챕터</button>
+    <p id="category-result"></p>
+    </div>
+
+    <script src="category-common.js"></script>
+    <script src="question1.js"></script>
+    <script src="question2.js"></script>
+    <script src="question3.js"></script>
+    <script>
+        categoryMakeQuiz();
+    </script>
+</body>
+</html>

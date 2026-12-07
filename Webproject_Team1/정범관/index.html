@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>인지 활동 퀴즈</title>
+  <title>test</title>
 
   <style>
     body {
@@ -52,6 +52,7 @@
     <button type="button" id="previous" disabled>이전 문제</button>
     <button type="button" id="next">다음 문제</button>
     <button type="button" id="grade" class="hidden">채점</button>
+    <button type="button" id="next-chapter" class="hidden">다음 챕터</button>
   </p>
 
   <p id="result"></p>
@@ -65,6 +66,11 @@
     const $previous = document.querySelector("#previous");
     const $next = document.querySelector("#next");
     const $grade = document.querySelector("#grade");
+    const $nextChapter = document.querySelector("#next-chapter");
+
+    $nextChapter.addEventListener("click", function () {
+      location.href = "../조영제/index.html";
+    });
     const $result = document.querySelector("#result");
 
     let currentQuestion = 1;
@@ -81,6 +87,7 @@
       $number.textContent = currentQuestion;
 
       $previous.disabled = currentQuestion === 1;
+      $nextChapter.classList.toggle("hidden", currentQuestion !== lastQuestion);
 
       if (currentQuestion === lastQuestion) {
         $next.classList.add("hidden");

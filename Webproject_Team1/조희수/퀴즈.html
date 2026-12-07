@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인지 퀴즈</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .phone-container {
+      width: 100%;
+      max-width: 420px;
+      min-height: 720px;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #111827;
+      width: 32px;
+      text-align: left;
+    }
+
+    .back-btn:disabled {
+      color: #d1d5db;
+      cursor: default;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 4px;
+      width: 72px;
+      height: 8px;
+      border: 1px solid #9ca3af;
+      padding: 1px;
+      border-radius: 2px;
+    }
+
+    .progress-step {
+      flex: 1;
+      background-color: transparent;
+      transition: background-color 0.2s;
+    }
+
+    .progress-step.active {
+      background-color: #4b5563;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .question-box {
+      border: 1.5px solid #111827;
+      padding: 20px 18px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #111827;
+      word-break: keep-all;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .option-btn {
+      background-color: #ffffff;
+      border: 1.5px solid #111827;
+      border-radius: 14px;
+      padding: 22px 12px;
+      font-size: 19px;
+      font-weight: 600;
+      color: #111827;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .option-btn:hover {
+      background-color: #f9fafb;
+    }
+
+    .option-btn.selected {
+      background-color: #111827;
+      color: #ffffff;
+    }
+
+    .stroop-wrapper {
+      margin: 16px 0;
+    }
+
+    .stroop-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #111827;
+    }
+
+    .stroop-table th,
+    .stroop-table td {
+      border: 1.5px solid #111827;
+      text-align: center;
+      height: 60px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stroop-cell-input {
+      cursor: pointer;
+      background-color: #ffffff;
+      transition: background-color 0.15s;
+      user-select: none;
+    }
+
+    .stroop-cell-input:hover {
+      background-color: #f3f4f6;
+    }
+
+    .ox-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background-color: #f9fafb;
+    }
+
+    .ox-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .ox-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ox-choice-btn {
+      width: 44px;
+      height: 34px;
+      border: 1.5px solid #111827;
+      border-radius: 8px;
+      background-color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+
+    .ox-choice-btn.selected {
+      background-color: #111827;
+      color: #ffffff;
+    }
+
+    .confirm-btn {
+      width: 100%;
+      padding: 16px;
+      border: 1.5px solid #9ca3af;
+      border-radius: 12px;
+      background-color: #ffffff;
+      color: #9ca3af;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: not-allowed;
+      transition: all 0.15s ease;
+      margin-top: 12px;
+    }
+
+    .confirm-btn.ready {
+      border-color: #111827;
+      background-color: #111827;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .result-box {
+      border: 1.5px solid #111827;
+      border-radius: 12px;
+      padding: 20px 18px;
+      text-align: center;
+    }
+
+    .result-score {
+      font-size: 30px;
+      font-weight: 800;
+      color: #111827;
+      margin: 10px 0;
+    }
+
+    .result-list {
+      margin-top: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-item {
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: #f9fafb;
+    }
+
+    .badge-correct {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .badge-wrong {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-container">
+    <div class="header">
+      <button type="button" id="backBtn" class="back-btn" onclick="goBack()" aria-label="이전 챕터">&lt;</button>
+      <span class="header-title" id="headerTitle">Quiz Screen</span>
+      <div class="progress-bar">
+        <div class="progress-step active" id="prog1"></div>
+        <div class="progress-step" id="prog2"></div>
+        <div class="progress-step" id="prog3"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="screen active" id="screen1">
+        <div class="question-box">
+          현재 날짜를 생각하고 해당되는 답을 찾으세요.
+        </div>
+
+        <div class="options-grid" id="q1Options">
+          <button class="option-btn" data-value="1">① 1~3월</button>
+          <button class="option-btn" data-value="2">② 4~6월</button>
+          <button class="option-btn" data-value="3">③ 7~9월</button>
+          <button class="option-btn" data-value="4">④ 10~12월</button>
+        </div>
+
+        <button class="confirm-btn" id="confirmBtn1" onclick="submitQuiz1()" disabled>확인</button>
+      </div>
+
+      <div class="screen" id="screen2">
+        <div class="question-box">
+          현재, 해당 연도를 고르세요.
+        </div>
+
+        <div class="options-grid" id="q2Options">
+          <button class="option-btn" data-value="1">① 2024년</button>
+          <button class="option-btn" data-value="2">② 2025년</button>
+          <button class="option-btn" data-value="3">③ 2026년</button>
+          <button class="option-btn" data-value="4">④ 2027년</button>
+        </div>
+
+        <button class="confirm-btn" id="confirmBtn2" onclick="submitQuiz2()" disabled>확인</button>
+      </div>
+
+      <div class="screen" id="screen3">
+        <div class="question-box" style="text-align: center; font-size: 17px; padding: 16px;">
+          글씨의 색깔과 색깔의 이름이 일치하면 O,<br />
+          틀리면 X를 표시하세요.
+        </div>
+
+        <div class="stroop-wrapper">
+          <table class="stroop-table">
+            <thead>
+              <tr>
+                <th style="color: #000000;">검정</th>
+                <th style="color: #15803d;">초록</th>
+                <th style="color: #1d4ed8;">분홍</th>
+                <th style="color: #dc2626;">빨강</th>
+                <th style="color: #d946ef;">파랑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="stroop-cell-input" id="cell1" onclick="toggleCell(1)"></td>
+                <td class="stroop-cell-input" id="cell2" onclick="toggleCell(2)"></td>
+                <td class="stroop-cell-input" id="cell3" onclick="toggleCell(3)"></td>
+                <td class="stroop-cell-input" id="cell4" onclick="toggleCell(4)"></td>
+                <td class="stroop-cell-input" id="cell5" onclick="toggleCell(5)"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="ox-controls">
+            <div class="ox-row">
+              <span class="ox-label">1번 칸 (<span style="color:#000000; font-weight:800;">검정</span>)</span>
+              <div class="ox-btn-group">
+                <button class="ox-choice-btn" id="q3_1_O" onclick="setStroopAnswer(1, 'O')">O</button>
+                <button class="ox-choice-btn" id="q3_1_X" onclick="setStroopAnswer(1, 'X')">X</button>
+              </div>
+            </div>
+            <div class="ox-row">
+              <span class="ox-label">2번 칸 (<span style="color:#15803d; font-weight:800;">초록</span>)</span>
+              <div class="ox-btn-group">
+                <button class="ox-choice-btn" id="q3_2_O" onclick="setStroopAnswer(2, 'O')">O</button>
+                <button class="ox-choice-btn" id="q3_2_X" onclick="setStroopAnswer(2, 'X')">X</button>
+              </div>
+            </div>
+            <div class="ox-row">
+              <span class="ox-label">3번 칸 (<span style="color:#1d4ed8; font-weight:800;">분홍</span>)</span>
+              <div class="ox-btn-group">
+                <button class="ox-choice-btn" id="q3_3_O" onclick="setStroopAnswer(3, 'O')">O</button>
+                <button class="ox-choice-btn" id="q3_3_X" onclick="setStroopAnswer(3, 'X')">X</button>
+              </div>
+            </div>
+            <div class="ox-row">
+              <span class="ox-label">4번 칸 (<span style="color:#dc2626; font-weight:800;">빨강</span>)</span>
+              <div class="ox-btn-group">
+                <button class="ox-choice-btn" id="q3_4_O" onclick="setStroopAnswer(4, 'O')">O</button>
+                <button class="ox-choice-btn" id="q3_4_X" onclick="setStroopAnswer(4, 'X')">X</button>
+              </div>
+            </div>
+            <div class="ox-row">
+              <span class="ox-label">5번 칸 (<span style="color:#d946ef; font-weight:800;">파랑</span>)</span>
+              <div class="ox-btn-group">
+                <button class="ox-choice-btn" id="q3_5_O" onclick="setStroopAnswer(5, 'O')">O</button>
+                <button class="ox-choice-btn" id="q3_5_X" onclick="setStroopAnswer(5, 'X')">X</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="confirm-btn" id="confirmBtn3" onclick="submitQuiz3()" disabled>확인</button>
+      </div>
+
+      <div class="screen" id="screenResult">
+        <div>
+          <div class="result-box">
+            <div style="font-size: 16px; color: #4b5563; font-weight: 600;">최종 퀴즈 결과</div>
+            <div class="result-score" id="finalScoreText">0 / 3</div>
+            <div style="font-size: 14px; color: #6b7280;" id="resultSummaryText"></div>
+          </div>
+
+          <div class="result-list" id="resultDetailList"></div>
+        </div>
+
+        <button class="confirm-btn ready" onclick="resetQuiz()">처음부터 다시 풀기</button>
+        <button type="button" class="confirm-btn ready" id="back-to-main">메인 화면으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quiz-common.js"></script>
+  <script src="quiz-1.js"></script>
+  <script src="quiz-2.js"></script>
+  <script src="quiz-3.js"></script>
+</body>
+</html>
