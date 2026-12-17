@@ -10,15 +10,13 @@ const second = randomFrom1To100();
 const subtractA = Math.max(first, second);
 const subtractB = Math.min(first, second);
 
-document.querySelector("#addition-text").textContent =
-  addA + " + " + addB + " =";
+document.querySelector("#addition-text").textContent = addA + " + " + addB + " =";
 
-document.querySelector("#subtraction-text").textContent =
-  subtractA + " - " + subtractB + " =";
+document.querySelector("#subtraction-text").textContent = subtractA + " - " + subtractB + " =";
 
 function gradeQuestion2() {
   const addAnswer = document.querySelector("#addition-answer").value;
-  const subtractAnswer = document.querySelector("#subtraction-answer").value;
+  const subtractAnswer = document.querySelector("#subtraction-answer").value.trim();
   let score = 0;
 
   if (Number(addAnswer) === addA + addB) {
