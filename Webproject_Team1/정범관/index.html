@@ -68,13 +68,11 @@
     const $grade = document.querySelector("#grade");
     const $nextChapter = document.querySelector("#next-chapter");
     const $result = document.querySelector("#result");
-    
+
     let currentQuestion = 1;
     const lastQuestion = 3;
 
-    $nextChapter.addEventListener("click", function () {
-      location.href = "../조영제/index.html";
-    });
+    $nextChapter.addEventListener("click", () => location.href = "../조영제/index.html");
 
     function moveQuestion(nextQuestion) {
       const $current = document.querySelector("#question" + currentQuestion);
@@ -100,13 +98,8 @@
       $result.textContent = "";
     }
 
-    $previous.addEventListener("click", function () {
-      moveQuestion(currentQuestion - 1);
-    });
-
-    $next.addEventListener("click", function () {
-      moveQuestion(currentQuestion + 1);
-    });
+    $previous.addEventListener("click", () => moveQuestion(currentQuestion - 1));
+    $next.addEventListener("click", () => moveQuestion(currentQuestion + 1));
 
     $grade.addEventListener("click", function () {
       const score = gradeQuestion1() + gradeQuestion2() + gradeQuestion3();
