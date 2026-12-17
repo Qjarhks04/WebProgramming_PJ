@@ -11,7 +11,6 @@ const subtractA = Math.max(first, second);
 const subtractB = Math.min(first, second);
 
 document.querySelector("#addition-text").textContent = addA + " + " + addB + " =";
-
 document.querySelector("#subtraction-text").textContent = subtractA + " - " + subtractB + " =";
 
 function gradeQuestion2() {
@@ -20,11 +19,10 @@ function gradeQuestion2() {
   let score = 0;
 
   if (Number(addAnswer) === addA + addB) {
-    score = score + 1;
+    score +=  1;
   }
-
   if (subtractAnswer !== "" && Number(subtractAnswer) === subtractA - subtractB) {
-    score = score + 1;
+    score += 1;
   }
 
   return score;
