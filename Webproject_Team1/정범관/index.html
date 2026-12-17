@@ -67,14 +67,14 @@
     const $next = document.querySelector("#next");
     const $grade = document.querySelector("#grade");
     const $nextChapter = document.querySelector("#next-chapter");
+    const $result = document.querySelector("#result");
+    
+    let currentQuestion = 1;
+    const lastQuestion = 3;
 
     $nextChapter.addEventListener("click", function () {
       location.href = "../조영제/index.html";
     });
-    const $result = document.querySelector("#result");
-
-    let currentQuestion = 1;
-    const lastQuestion = 3;
 
     function moveQuestion(nextQuestion) {
       const $current = document.querySelector("#question" + currentQuestion);
